@@ -16,7 +16,7 @@
 // @exclude     *imgur.com/search
 // @exclude     *imgur.com/*.webm
 // @exclude     *imgur.com/upload
-// @version     3.2
+// @version     3.3
 // @license     MIT
 // @grant       none
 // @run-at      document-start
@@ -86,7 +86,46 @@ const renderDirectMedia = async function () {
     <body>${mediaElement}</body>
   `;
 
-  if (!isVideo) {
+  if (isVideo) {
+    const video = document.querySelector("video");
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) { return; }
+
+      switch (e.key.toLowerCase()) {
+        case " ":
+        case "k":
+          e.preventDefault();
+          video.paused ? video.play() : video.pause();
+          break;
+        case "m":
+          video.muted = !video.muted;
+          break;
+        case "arrowleft":
+          e.preventDefault();
+          video.currentTime = Math.max(0, video.currentTime - 5);
+          break;
+        case "arrowright":
+          e.preventDefault();
+          video.currentTime = Math.min(video.duration || 0, video.currentTime + 5);
+          break;
+        case "arrowup":
+          e.preventDefault();
+          video.volume = Math.min(1, video.volume + 0.1);
+          break;
+        case "arrowdown":
+          e.preventDefault();
+          video.volume = Math.max(0, video.volume - 0.1);
+          break;
+        case "f":
+          if (document.fullscreenElement) {
+            document.exitFullscreen();
+          } else {
+            video.requestFullscreen();
+          }
+          break;
+      }
+    });
+  } else {
     const img = document.querySelector("img");
     const updateZoomability = () => {
       const overflows = img.naturalWidth > window.innerWidth || img.naturalHeight > window.innerHeight;
