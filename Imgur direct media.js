@@ -16,7 +16,7 @@
 // @exclude     *imgur.com/search
 // @exclude     *imgur.com/*.webm
 // @exclude     *imgur.com/upload
-// @version     3.1
+// @version     3.2
 // @license     MIT
 // @grant       none
 // @run-at      document-start
@@ -48,10 +48,11 @@ const renderDirectMedia = async function () {
   const media = results.find(Boolean);
   if (!media) { return; }
 
-  // Stop Imgur's SPA bundle from loading and overwriting DOM.
+  // Stop Imgur's SPA bundle from loading and overwriting our DOM.
   window.stop();
 
-  const mediaElement = media.contentType === "video/mp4"
+  const isVideo = media.contentType === "video/mp4";
+  const mediaElement = isVideo
     ? `<video src="${media.url}" controls autoplay loop playsinline></video>`
     : `<img src="${media.url}" alt="${imageId}">`;
 
@@ -61,20 +62,57 @@ const renderDirectMedia = async function () {
       <style>
         html, body {
           margin: 0;
-          height: 100%;
+          min-height: 100%;
           background: #0e0e0e;
           display: flex;
           align-items: center;
           justify-content: center;
         }
         img, video {
-          max-width: 100%;
-          max-height: 100%;
+          max-width: 100vw;
+          max-height: 100vh;
+        }
+        img.zoomable {
+          cursor: zoom-in;
+        }
+        img.zoomed {
+          max-width: none;
+          max-height: none;
+          cursor: zoom-out;
+          margin: auto;
         }
       </style>
     </head>
     <body>${mediaElement}</body>
   `;
+
+  if (!isVideo) {
+    const img = document.querySelector("img");
+    const updateZoomability = () => {
+      const overflows = img.naturalWidth > window.innerWidth || img.naturalHeight > window.innerHeight;
+      img.classList.toggle("zoomable", overflows && !img.classList.contains("zoomed"));
+    };
+
+    img.addEventListener("load", updateZoomability);
+    window.addEventListener("resize", updateZoomability);
+    img.addEventListener("click", (e) => {
+      if (!img.classList.contains("zoomable") && !img.classList.contains("zoomed")) { return; }
+
+      const wasZoomed = img.classList.contains("zoomed");
+      const ratioX = e.offsetX / img.clientWidth;
+      const ratioY = e.offsetY / img.clientHeight;
+
+      img.classList.toggle("zoomed");
+      updateZoomability();
+
+      if (!wasZoomed) {
+        window.scrollTo(
+          img.offsetLeft + ratioX * img.clientWidth - window.innerWidth / 2,
+          img.offsetTop + ratioY * img.clientHeight - window.innerHeight / 2
+        );
+      }
+    });
+  }
 };
 
 renderDirectMedia();
