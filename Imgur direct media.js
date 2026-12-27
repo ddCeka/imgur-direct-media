@@ -16,7 +16,7 @@
 // @exclude     *imgur.com/search
 // @exclude     *imgur.com/*.webm
 // @exclude     *imgur.com/upload
-// @version     3.3
+// @version     3.4
 // @license     MIT
 // @grant       none
 // @run-at      document-start
@@ -81,6 +81,22 @@ const renderDirectMedia = async function () {
           cursor: zoom-out;
           margin: auto;
         }
+        #speed-hud {
+          position: fixed;
+          top: 16px;
+          right: 16px;
+          padding: 6px 10px;
+          border-radius: 4px;
+          background: rgba(0, 0, 0, 0.75);
+          color: #fff;
+          font: 600 13px/1 system-ui, sans-serif;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.15s ease;
+        }
+        #speed-hud.visible {
+          opacity: 1;
+        }
       </style>
     </head>
     <body>${mediaElement}</body>
@@ -88,8 +104,31 @@ const renderDirectMedia = async function () {
 
   if (isVideo) {
     const video = document.querySelector("video");
+    const hud = document.createElement("div");
+    hud.id = "speed-hud";
+    document.body.appendChild(hud);
+
+    let hudTimer;
+    const showSpeed = (rate) => {
+      hud.textContent = `${rate}x`;
+      hud.classList.add("visible");
+      clearTimeout(hudTimer);
+      hudTimer = setTimeout(() => hud.classList.remove("visible"), 800);
+    };
+
     document.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) { return; }
+
+      if (e.key === "<") {
+        video.playbackRate = Math.max(0.25, +(video.playbackRate - 0.25).toFixed(2));
+        showSpeed(video.playbackRate);
+        return;
+      }
+      if (e.key === ">") {
+        video.playbackRate = Math.min(4, +(video.playbackRate + 0.25).toFixed(2));
+        showSpeed(video.playbackRate);
+        return;
+      }
 
       switch (e.key.toLowerCase()) {
         case " ":
