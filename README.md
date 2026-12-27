@@ -19,7 +19,7 @@ A lightweight userscript that bypasses Imgur's heavy HTML wrapper page and rende
 1. Install a userscript manager in your browser:
    - [Violentmonkey](https://violentmonkey.github.io/) (Chrome, Firefox, Edge)
    - [Tampermonkey](https://www.tampermonkey.net/) (Chrome, Firefox, Edge, Safari)
-2. Open `Imgur direct media.js` and confirm installation in your userscript manager.
+2. Open [`Imgur_direct_media.user.js`](https://github.com/ddCeka/imgur-direct-media/raw/master/Imgur_direct_media.user.js) and confirm installation in your userscript manager.
 
 ## How It Works
 

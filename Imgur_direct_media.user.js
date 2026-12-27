@@ -2,6 +2,8 @@
 // @name        Imgur direct image/media page without HTML
 // @icon        https://www.google.com/s2/favicons?sz=64&domain=imgur.com
 // @description Prevents Imgur from redirecting direct media URLs to their HTML page, keeping the correct file extension for images, GIFs and videos.
+// @downloadURL https://raw.githubusercontent.com/ddCeka/imgur-direct-media/master/Imgur_direct_media.user.js
+// @updateURL   https://raw.githubusercontent.com/ddCeka/imgur-direct-media/master/Imgur_direct_media.user.js
 // @include     /^https?:\/\/imgur\.com\/(?:.+-)?[A-Za-z0-9]+$/
 // @exclude     *imgur.com/vidgif
 // @exclude     *imgur.com/jobs
